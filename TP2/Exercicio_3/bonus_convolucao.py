@@ -1,4 +1,4 @@
-"""Ilustracao elementar de produto por convolucao, nao o algoritmo do artigo."""
+"""Ilustro o produto por convolucao, sem implementar o algoritmo do artigo."""
 
 
 def multiplicar_convolucao(a, b):
@@ -11,7 +11,7 @@ def multiplicar_convolucao(a, b):
         for j, bit_b in enumerate(bits_b):
             coeficientes[i + j] += bit_a * bit_b
 
-    # Passamos o excesso de cada coluna para a seguinte.
+    # Passo o excesso de cada coluna para a seguinte.
     resultado, carry = 0, 0
     for i, coeficiente in enumerate(coeficientes):
         coluna = coeficiente + carry

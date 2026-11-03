@@ -1,4 +1,4 @@
-"""Seis testes de aceitacao; executar: python -B -m unittest -v testes."""
+"""Reuno seis testes que corro com: python -B -m unittest -v testes."""
 
 import unittest
 from math import isqrt
@@ -26,7 +26,7 @@ class TestesMultiplicacao(unittest.TestCase):
                          (2**64 - 1)**2)
 
     def test_02_exaustivo_e_correspondencia_com_z3(self):
-        # Todas as entradas de quatro bits, nos dois modelos de overflow.
+        # Testo todas as entradas de 4 bits nos dois modelos de overflow.
         for semantica in m.SEMANTICAS:
             cap = m.capacidade(4, semantica)
             s, t = m.estado("s", 4), m.estado("t", 4)

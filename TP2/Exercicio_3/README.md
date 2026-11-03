@@ -1,16 +1,18 @@
 # TP2 Exercício 3 Multiplicação de inteiros
 
-Lógica Computacional 2026/2027. Gonçalo Faria e Ângelo Fernandes.
+Lógica Computacional 2026/2027. Grupo 8: Gonçalo Faria e Ângelo Fernandes.
 
-Modelação do algoritmo de multiplicação através de um SFOTS em Z3. O notebook
-apresenta o estado e as transições, a k-indução do invariante, a segurança e
-a terminação. O relatório desenvolve as provas, as decisões e a complexidade.
+Neste exercício modelo o algoritmo de multiplicação como um SFOTS em Z3.
+No notebook explico o estado e as transições, verifico o invariante por
+k-indução e analiso a segurança e a terminação. No relatório desenvolvo as
+provas, as decisões de modelação e a complexidade.
 
 ## Abrir e executar
 
-Usar Python **3.12**. As dependências estão fixadas em `requirements.txt`
-e na metadata do notebook. Executar os comandos na pasta que contém
-`multiplicacao.py`, que no repositório é `TP2/Exercicio_3`:
+Uso Python **3.12**, com as dependências fixadas em `requirements.txt`
+e na metadata do notebook. Para preparar o ambiente e abrir o trabalho,
+corro estes comandos na pasta de `multiplicacao.py` (no repositório,
+`TP2/Exercicio_3`):
 
 ```bash
 python3.12 -m venv .venv
@@ -18,8 +20,9 @@ python3.12 -m venv .venv
 .venv/bin/python -m marimo edit multiplicacao.py
 ```
 
-Se o ambiente já existir, basta o último comando. O notebook importa os módulos
-da mesma pasta e lê `resultados/verificacao.json`; não deve ser movido sozinho.
+Se já tiver o ambiente criado, corro só o último comando. Mantenho o notebook
+com os módulos da mesma pasta e `resultados/verificacao.json`, que é lido
+durante a execução.
 
 ## Testar
 
@@ -29,22 +32,23 @@ da mesma pasta e lê `resultados/verificacao.json`; não deve ser movido sozinho
 .venv/bin/python -B experiencias.py
 ```
 
-Os seis testes cobrem produtos, a comparação exaustiva das transições de
-4 bits, k-indução, segurança, terminação e determinismo. Incluem as duas
-interpretações de overflow e a função complementar de convolução.
+Nos seis testes cubro produtos, comparação exaustiva das transições de
+4 bits, k-indução, segurança, terminação e determinismo. Testo também as
+duas interpretações de overflow e a função complementar de convolução.
 
-As experiências atualizam `resultados/verificacao.json` e `resultados/escala.csv`.
-Por omissão, as consultas da tabela de escala têm um limite de 3 segundos;
-as provas de referência de 8 bits usam 30 segundos por consulta. Para alterar
-o limite da tabela:
+Ao correr as experiências, atualizo `resultados/verificacao.json` e
+`resultados/escala.csv`. Uso um limite de 3 segundos nas consultas da tabela
+de escala e 30 segundos por consulta nas provas de referência de 8 bits.
+Para alterar o limite da tabela, uso:
 
 ```bash
 .venv/bin/python -B experiencias.py --timeout-ms 5000
 ```
 
-`unsat` na base **e** no passo significa prova para a largura escolhida.
-`sat` no passo indutivo pode ser um segmento não alcançável. `unknown` é
-inconclusivo, nunca prova. As provas matemáticas paramétricas estão no relatório.
+Só considero a propriedade provada para a largura escolhida com `unsat`
+na base **e** no passo. Um `sat` no passo pode representar um segmento não
+alcançável. Trato `unknown` como inconclusivo. No relatório deixo também as
+demonstrações para qualquer largura.
 
 ## Estrutura
 
@@ -62,27 +66,28 @@ inconclusivo, nunca prova. As provas matemáticas paramétricas estão no relat�
 | `resultados/` | Resultados JSON/CSV, notebook executado em HTML e cópia PDF |
 | `referencias/` | Cópias dos dois PDFs da cadeira e artigo opcional |
 
-A licença da coleção do artigo opcional está em `referencias/licenca_artigo.txt`.
+Guardo a licença da coleção do artigo opcional em `referencias/licenca_artigo.txt`.
 
 ## Pontos de interpretação a não perder
 
-O modelo principal é unsigned e satisfaz a segurança da alínea c). A leitura
+Uso unsigned no modelo principal e verifico a segurança da alínea c). A leitura
 de overflow **com sinal**, também discutida pelo professor, não é equivalente:
 `15*15` com 8 bits satisfaz o limite de entrada mas excede 127. Essa variante
-é implementada e o contraexemplo está explicado. Não se usa a segurança sem
-sinal como prova da propriedade com sinal.
+também está no código e explico o contraexemplo no notebook. Não uso a
+segurança sem sinal como prova da propriedade com sinal.
 
 Terminar para entradas arbitrárias significa chegar a `stop` **ou** erro.
-Chegar sempre a `stop` é provado sob a hipótese que impede overflow.
+Provo que chego sempre a `stop` sob a hipótese que impede overflow.
 
-O enunciado não tem bónus explícitos para este exercício. As extensões estão
-separadas das quatro alíneas obrigatórias. A nota sobre multiplicação abaixo
-de `n log n` não altera o algoritmo pedido.
+Como o enunciado não tem bónus explícitos, separo as extensões das quatro
+alíneas obrigatórias. Na nota sobre multiplicação abaixo de `n log n`
+não altero o algoritmo pedido.
 
 ## Exportações
 
-O HTML e o PDF em `resultados/` permitem consultar a execução sem instalar
-as dependências. Para os atualizar depois de alterar o notebook:
+Deixo o HTML e o PDF em `resultados/` para permitir a leitura da execução sem
+instalar as dependências. Para os atualizar depois de alterar o notebook,
+uso:
 
 ```bash
 .venv/bin/python -m pip install -r requirements-export.txt
@@ -91,5 +96,5 @@ as dependências. Para os atualizar depois de alterar o notebook:
 .venv/bin/python -m marimo export pdf multiplicacao.py -o resultados/multiplicacao.pdf --no-include-inputs --no-rasterize-outputs --force
 ```
 
-O código do modelo e das provas é mostrado no conteúdo do notebook e mantém-se
-visível no PDF, mesmo com `--no-include-inputs`.
+Mostro o código do modelo e das provas no conteúdo do notebook, por isso
+fica visível no PDF mesmo com `--no-include-inputs`.

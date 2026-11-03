@@ -1,4 +1,4 @@
-"""Reproduz as experiencias e guarda resultados, sem confundir timeout com prova."""
+"""Reproduzo as experiencias e guardo os resultados, incluindo os inconclusivos."""
 
 import argparse
 import csv

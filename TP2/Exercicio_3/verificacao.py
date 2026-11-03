@@ -1,6 +1,6 @@
-"""Obrigacoes de prova e contraprovas do exercicio 3.
+"""Reuno as consultas de prova e as contraprovas do exercicio 3.
 
-`sat` no passo indutivo nao prova um erro alcancavel.
+Nao trato um `sat` no passo indutivo como prova de um erro alcancavel.
 """
 
 from time import perf_counter
@@ -36,7 +36,7 @@ def k_inducao(n, propriedade, k=1, condicao="livre", semantica="sem_sinal",
         m.inicial(estados[0], condicao, semantica), *transicoes,
         z3.Or(*(z3.Not(p) for p in propriedades)),
     ), estados, timeout_ms)
-    # Nao introduzimos o estado inicial no passo indutivo.
+    # Nao volto a assumir o inicial no passo indutivo.
     passo = consultar(z3.And(*transicoes, *propriedades[:-1],
                              z3.Not(propriedades[-1])), estados, timeout_ms)
     return {"n": n, "k": k, "base": base, "passo": passo,
@@ -80,13 +80,13 @@ def verificar_terminacao(n, semantica="sem_sinal", timeout_ms=10000):
 
 
 def eventualmente_terminal(estados, so_sucesso=False):
-    """F terminal num prefixo: disjuncao das posicoes em que se atinge o alvo."""
+    """Codifico F terminal juntando as posicoes do prefixo que atingem o alvo."""
     return z3.Or(*(s["pc"] == m.STOP if so_sucesso else m.terminal(s) for s in estados))
 
 
 def verificar_animacao_limitada(n, condicao="livre", semantica="sem_sinal",
                                 so_sucesso=False, timeout_ms=10000):
-    # O limite 4n e demonstrado no relatorio, nao escolhido por tentativa.
+    # Uso o limite 4n que justifico no relatorio.
     limite = 4 * n
     estados = [m.estado(f"f{i}", n) for i in range(limite + 1)]
     formula = z3.And(
@@ -103,7 +103,7 @@ def tabela_caminho(caminho):
 
 
 def tabela_markdown(linhas):
-    """Tabela simples, legivel tanto em Marimo como na copia PDF."""
+    """Uso a mesma tabela simples no Marimo e no PDF."""
     if not linhas:
         return "Sem linhas."
     colunas = list(linhas[0])
