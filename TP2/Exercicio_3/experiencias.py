@@ -54,7 +54,7 @@ def main():
         json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (args.saida / "escala.csv").open("w", newline="", encoding="utf-8") as ficheiro:
         campos = ["n", "propriedade", "base", "passo", "segundos_base", "segundos_passo", "provado"]
-        writer = csv.DictWriter(ficheiro, fieldnames=campos)
+        writer = csv.DictWriter(ficheiro, fieldnames=campos, lineterminator="\n")
         writer.writeheader()
         for linha in dados["provas_por_largura"]:
             for nome in ("modular", "seguranca"):
