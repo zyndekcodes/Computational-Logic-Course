@@ -10,6 +10,11 @@ Cada célula normal evolui segundo a regra B3/S23. O modelo considera duas forma
 
 Pretende-se verificar se o estado em que todas as células normais estão mortas é alcançável e se alguma célula normal pode permanecer morta ou viva para sempre.
 
+
+## Uso de LLMs
+
+O diálogo com a llm utilizada no desenvolvimento deste exercício está disponível em [conversa no ChatGPT](https://chatgpt.com/share/6aea7503-e21c-83ed-8d77-37ddb50bd50e).
+
 ## Abrir o notebook
 
 ```bash
