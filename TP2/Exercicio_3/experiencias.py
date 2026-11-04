@@ -1,4 +1,4 @@
-"""Reproduzo as experiencias e guardo os resultados, incluindo os inconclusivos."""
+"""Experiencias e registo dos resultados, incluindo os inconclusivos."""
 
 import argparse
 import csv

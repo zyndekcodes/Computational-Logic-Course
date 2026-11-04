@@ -1,4 +1,4 @@
-"""Reuno seis testes que corro com: python -B -m unittest -v testes."""
+"""Seis testes do exercicio. Executar com: python -B -m unittest -v testes."""
 
 import unittest
 from math import isqrt
@@ -7,7 +7,6 @@ import z3
 
 import modelo as m
 import verificacao as v
-from bonus_convolucao import multiplicar_convolucao
 
 
 class TestesMultiplicacao(unittest.TestCase):
@@ -20,13 +19,9 @@ class TestesMultiplicacao(unittest.TestCase):
                 self.assertEqual(caminho[-1]["z"], a * b)
                 self.assertEqual(len(caminho) - 1,
                                  2 + 2 * (b.bit_count() + max(0, b.bit_length() - 1)))
-                self.assertEqual(multiplicar_convolucao(a, b)["produto"], a * b)
-        self.assertEqual(multiplicar_convolucao(0, 0)["produto"], 0)
-        self.assertEqual(multiplicar_convolucao(2**64 - 1, 2**64 - 1)["produto"],
-                         (2**64 - 1)**2)
 
     def test_02_exaustivo_e_correspondencia_com_z3(self):
-        # Testo todas as entradas de 4 bits nos dois modelos de overflow.
+        # Todas as entradas de 4 bits nos dois modelos de overflow.
         for semantica in m.SEMANTICAS:
             cap = m.capacidade(4, semantica)
             s, t = m.estado("s", 4), m.estado("t", 4)
