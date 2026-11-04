@@ -20,7 +20,7 @@ def _(mo):
     célula morta e 1 representa uma célula viva. As células normais ocupam
     as posições $(i,j) \in \{1,\ldots,N\}^2$, com $N > 16$.
 
-    No estado inicial, apenas $(1,1)$, $(1,2)$, $(2,1)$ e $(2,2)$ estão vivas.
+    No estado inicial, estão vivas as nove células com $i,j \leq 3$.
     As células da fronteira inicial mantêm os valores escolhidos no início;
     as da fronteira final mantêm-se mortas.
     """)
@@ -73,8 +73,9 @@ def _(random):
         for i in range(1, n + 1):
             estado[i][0] = bool(fronteira[n + i])
 
-        for i, j in ((1, 1), (1, 2), (2, 1), (2, 2)):
-            estado[i][j] = True
+        for i in range(1, 4):
+            for j in range(1, 4):
+                estado[i][j] = True
 
         return tuple(tuple(linha) for linha in estado)
 
@@ -101,7 +102,7 @@ def _(random):
             return False
 
         n = len(estado) - 2
-        vivas = {(1, 1), (1, 2), (2, 1), (2, 2)}
+        vivas = {(i, j) for i in range(1, 4) for j in range(1, 4)}
         return all(
             estado[i][j] == ((i, j) in vivas)
             for i in range(1, n + 1)
@@ -299,8 +300,8 @@ def _(mo):
 
     O estado de erro considera apenas as células normais: as células da
     fronteira podem continuar vivas. Um percurso que alcance esse estado
-    refuta a primeira propriedade. Para refutar a segunda, vamos usar um
-    estado inicial que se mantém igual para sempre.
+    refuta a primeira propriedade. Para refutar a segunda, vamos usar os
+    percursos que chegam ao estado de erro.
 
     As fronteiras dos exemplos são escolhidas explicitamente. Cada uma
     dessas configurações tem probabilidade $2^{-(2N+1)}$ de ser gerada,
@@ -376,13 +377,13 @@ def _(mo):
     mo.md(r"""
     ### Propriedade 1: nunca se alcança o estado de erro
 
-    **Modo individual.** Escolhemos a fronteira inicial com apenas
-    $(0,1)$ e $(0,2)$ vivas. Atualizamos, por ordem, $(1,1)$, $(1,2)$,
-    $(2,1)$ e $(2,2)$.
+    **Modo individual.** Escolhemos toda a fronteira inicial morta.
+    Atualizamos, por ordem, $(1,2)$, $(2,1)$, $(1,1)$, $(2,3)$, $(2,2)$,
+    $(1,3)$, $(3,1)$, $(3,2)$ e $(3,3)$.
 
-    Nos respetivos passos, estas células têm 5, 4, 1 e 0 vizinhos vivos.
-    Todas morrem quando são atualizadas, ficando as células normais
-    completamente mortas ao fim de quatro transições.
+    Nos respetivos passos, estas células têm 5, 4, 1, 4, 4, 0, 1, 1 e 0
+    vizinhos vivos. Todas morrem quando são atualizadas, ficando as células
+    normais completamente mortas ao fim de nove transições.
     """)
     return
 
@@ -398,11 +399,12 @@ def _(
     transicao,
 ):
     _fronteira = [0] * (2 * n + 1)
-    _fronteira[1] = 1
-    _fronteira[2] = 1
     _inicial = criar_estado_inicial_com_fronteira(n, _fronteira)
 
-    ordem_individual = [(1, 1), (1, 2), (2, 1), (2, 2)]
+    ordem_individual = [
+        (1, 2), (2, 1), (1, 1), (2, 3), (2, 2),
+        (1, 3), (3, 1), (3, 2), (3, 3),
+    ]
     percurso_individual = [_inicial]
     for _celula in ordem_individual:
         _seguinte = transicao(percurso_individual[-1], "individual", _celula)
@@ -412,15 +414,15 @@ def _(
     assert estado_de_erro(percurso_individual[-1])
 
     mo.md(tabela_percurso(percurso_individual, ordem_individual))
-    return
+    return (percurso_individual,)
 
 
 @app.cell
 def _(mo):
     mo.md(r"""
     **Modo simultâneo.** Escolhemos a fronteira inicial com apenas
-    $(0,0)$ e $(0,4)$ vivas. Atualizando todas as células normais em cada
-    passo, chegamos ao estado de erro ao fim de doze transições.
+    $(0,4)$ viva. Atualizando todas as células normais em cada
+    passo, chegamos ao estado de erro ao fim de sete transições.
 
     A tabela mostra todas as células normais vivas em cada estado do
     percurso. As restantes células normais estão mortas.
@@ -439,12 +441,11 @@ def _(
     transicao,
 ):
     _fronteira = [0] * (2 * n + 1)
-    _fronteira[0] = 1
     _fronteira[4] = 1
     _inicial = criar_estado_inicial_com_fronteira(n, _fronteira)
 
     percurso_simultaneo = [_inicial]
-    for _passo in range(12):
+    for _passo in range(7):
         _seguinte = transicao(percurso_simultaneo[-1], "simultaneo")
         percurso_simultaneo.append(_seguinte)
 
@@ -452,7 +453,7 @@ def _(
     assert estado_de_erro(percurso_simultaneo[-1])
 
     mo.md(tabela_percurso(percurso_simultaneo))
-    return
+    return (percurso_simultaneo,)
 
 
 @app.cell
@@ -460,47 +461,44 @@ def _(mo):
     mo.md(r"""
     ### Propriedade 2: nenhuma célula normal fica permanentemente morta ou viva
 
-    Escolhemos toda a fronteira inicial morta. O estado inicial contém
-    apenas o bloco vivo formado por $(1,1)$, $(1,2)$, $(2,1)$ e $(2,2)$.
+    Nos dois percursos apresentados, a célula $(N,N)$ começa morta e nunca
+    muda de valor. Ambos terminam no estado de erro, em que todas as células
+    normais estão mortas.
 
-    Cada célula desse bloco tem três vizinhos vivos, pelo que sobrevive.
-    Cada célula normal morta tem, no máximo, dois vizinhos vivos, pelo que
-    não nasce. Logo, nenhuma célula normal muda de valor.
+    Com a fronteira toda morta no modo individual, nenhuma célula pode
+    nascer a partir desse estado. No modo simultâneo, a única célula viva
+    da fronteira é $(0,4)$, que não basta para fazer nascer uma célula normal.
+    Assim, os estados finais podem repetir-se indefinidamente e $(N,N)$
+    permanece morta nos dois modos.
 
-    No modo simultâneo, a transição devolve o mesmo estado. No modo
-    individual, qualquer célula escolhida mantém o seu valor. Assim,
-    este estado pode repetir-se indefinidamente nos dois modos: as quatro
-    células do bloco ficam sempre vivas e as restantes ficam sempre mortas.
-
-    A verificação abaixo compara todos os sucessores com o próprio estado.
-    Isso demonstra que ele é estável; observar apenas alguns passos iguais
-    de uma simulação não seria suficiente para justificar uma afirmação
-    sobre todas as escolhas futuras.
+    A verificação abaixo confirma que a célula está morta em todo o
+    percurso e compara todos os sucessores dos estados finais com os
+    próprios estados. Observar apenas alguns passos iguais não seria
+    suficiente para justificar uma afirmação sobre todas as escolhas futuras.
     """)
     return
 
 
 @app.cell
 def _(
-    celulas_vivas,
-    criar_estado_inicial_com_fronteira,
     eh_estado_estavel,
-    eh_estado_inicial,
     mo,
     n,
+    percurso_individual,
+    percurso_simultaneo,
 ):
-    estado_fixo = criar_estado_inicial_com_fronteira(n, [0] * (2 * n + 1))
-    assert eh_estado_inicial(estado_fixo)
+    assert all(not estado[n][n] for estado in percurso_individual)
+    assert all(not estado[n][n] for estado in percurso_simultaneo)
 
-    estavel_individual = eh_estado_estavel(estado_fixo, "individual")
-    estavel_simultaneo = eh_estado_estavel(estado_fixo, "simultaneo")
+    estavel_individual = eh_estado_estavel(percurso_individual[-1], "individual")
+    estavel_simultaneo = eh_estado_estavel(percurso_simultaneo[-1], "simultaneo")
     assert estavel_individual
     assert estavel_simultaneo
 
     mo.md(
-        f"Para $N={n}$, o estado com **{len(celulas_vivas(estado_fixo))} células "
-        f"normais vivas** e **{n * n - len(celulas_vivas(estado_fixo))} mortas** "
-        "é estável nos dois modos. A segunda propriedade é, portanto, falsa."
+        f"Para $N={n}$, a célula **$({n},{n})$ permanece morta** nos dois "
+        "percursos. Os estados finais são estáveis nos respetivos modos. "
+        "A segunda propriedade é, portanto, falsa."
     )
     return
 
@@ -512,7 +510,7 @@ def _(mo):
 
     Repetimos os testes para $N=17$, $N=25$ e $N=40$. Verificamos a
     configuração inicial, a conservação das fronteiras, a atualização
-    individual, os dois percursos até ao erro e o bloco estável.
+    individual, os dois percursos até ao erro e os estados finais estáveis.
 
     Testamos também um oscilador: três células vivas em linha horizontal
     passam a uma linha vertical e regressam à posição inicial após duas
@@ -543,7 +541,9 @@ def _(
         inicial = criar_estado_inicial(tamanho, seed=2026)
         assert inicial == criar_estado_inicial(tamanho, seed=2026)
         assert eh_estado_inicial(inicial)
-        assert celulas_vivas(inicial) == [(1, 1), (1, 2), (2, 1), (2, 2)]
+        assert celulas_vivas(inicial) == [
+            (i, j) for i in range(1, 4) for j in range(1, 4)
+        ]
 
         alternativas = sucessores(inicial, "individual")
         assert len(alternativas) == tamanho * tamanho
@@ -567,30 +567,35 @@ def _(
             assert seguinte[i][-1] == inicial[i][-1]
 
         fronteira = [0] * (2 * tamanho + 1)
-        fronteira[1] = 1
-        fronteira[2] = 1
         percurso = [criar_estado_inicial_com_fronteira(tamanho, fronteira)]
-        for escolhida in [(1, 1), (1, 2), (2, 1), (2, 2)]:
+        for escolhida in [
+            (1, 2), (2, 1), (1, 1), (2, 3), (2, 2),
+            (1, 3), (3, 1), (3, 2), (3, 3),
+        ]:
             percurso.append(transicao(percurso[-1], "individual", escolhida))
         assert percurso_valido(percurso, "individual")
-        assert [len(celulas_vivas(estado)) for estado in percurso] == [4, 3, 2, 1, 0]
+        assert [len(celulas_vivas(estado)) for estado in percurso] == [
+            9, 8, 7, 6, 5, 4, 3, 2, 1, 0
+        ]
         assert estado_de_erro(percurso[-1])
+        assert all(not estado[tamanho][tamanho] for estado in percurso)
+        assert eh_estado_estavel(percurso[-1], "individual")
         assert not percurso_valido([percurso[0], percurso[-1]], "individual")
 
         fronteira = [0] * (2 * tamanho + 1)
-        fronteira[0] = 1
         fronteira[4] = 1
         percurso = [criar_estado_inicial_com_fronteira(tamanho, fronteira)]
-        for passo in range(12):
+        for passo in range(7):
             percurso.append(transicao(percurso[-1], "simultaneo"))
         assert percurso_valido(percurso, "simultaneo")
         assert estado_de_erro(percurso[-1])
+        assert [len(celulas_vivas(estado)) for estado in percurso] == [
+            9, 6, 9, 7, 9, 5, 2, 0
+        ]
+        assert all(not estado[tamanho][tamanho] for estado in percurso)
+        assert eh_estado_estavel(percurso[-1], "simultaneo")
         assert all(not estado_de_erro(estado) for estado in percurso[:-1])
         assert not percurso_valido([percurso[0], percurso[-1]], "simultaneo")
-
-        fixo = criar_estado_inicial_com_fronteira(tamanho, [0] * (2 * tamanho + 1))
-        assert eh_estado_estavel(fixo, "individual")
-        assert eh_estado_estavel(fixo, "simultaneo")
 
         grelha = [[False for j in range(tamanho + 2)] for i in range(tamanho + 2)]
         for j in (4, 5, 6):
@@ -734,11 +739,11 @@ def _(mo):
 
     | Propriedade | Individual | Simultâneo |
     | --- | --- | --- |
-    | Nunca se alcança o estado de erro | Falsa: erro em 4 passos | Falsa: erro em 12 passos |
-    | Nenhuma célula fica permanentemente morta ou viva | Falsa: bloco estável | Falsa: bloco estável |
+    | Nunca se alcança o estado de erro | Falsa: erro em 9 passos | Falsa: erro em 7 passos |
+    | Nenhuma célula fica permanentemente morta ou viva | Falsa: célula $(N,N)$ sempre morta | Falsa: célula $(N,N)$ sempre morta |
 
     **Os contraexemplos funcionam para qualquer $N>16$.** No percurso
-    individual, apenas são atualizadas as quatro células do bloco inicial.
+    individual, apenas são atualizadas as nove células do bloco inicial.
     Acrescentar linhas ou colunas mortas não altera essas transições.
 
     No percurso simultâneo apresentado para $N=17$, as células normais vivas
@@ -746,17 +751,17 @@ def _(mo):
     células e as novas partes da fronteira inicial são escolhidas mortas.
     Ficam longe das células vivas e não podem nascer, pois não têm três
     vizinhos vivos. Por indução nos passos do percurso, as mesmas posições
-    continuam vivas em cada estado, chegando ao erro no passo 12. As
+    continuam vivas em cada estado, chegando ao erro no passo 7. As
     fronteiras inferior e direita não influenciam este percurso.
 
-    O argumento do bloco estável também não depende de $N$: as quatro
-    células vivas mantêm três vizinhos vivos e nenhuma célula morta tem
-    três vizinhos vivos.
+    O argumento da célula permanentemente morta também não depende de $N$:
+    $(N,N)$ fica longe das células vivas em ambos os percursos. Os estados
+    finais são estáveis, pelo que ela continua morta indefinidamente.
 
     Estes resultados refutam as propriedades universais. Não significam
     que todas as fronteiras levem ao erro ou que todos os percursos sejam
     estáveis. Não foi necessário enumerar todo o espaço de estados: os
-    percursos válidos e o estado estável constituem os contraexemplos.
+    percursos válidos e os estados finais estáveis constituem os contraexemplos.
     """)
     return
 

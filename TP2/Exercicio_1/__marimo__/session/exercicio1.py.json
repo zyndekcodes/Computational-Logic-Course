@@ -13,12 +13,12 @@
     },
     {
       "id": "MJUe",
-      "code_hash": "5d967f0cc6819948548065c2d65ad774",
+      "code_hash": "ec0628c1666825e42ac4f8f72d3ef9ec",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tp2-exercicio-1-automato-celular\">TP2 \u2014 Exerc\u00edcio 1: aut\u00f3mato celular</h1>\n<span class=\"paragraph\">Considera-se uma grelha de c\u00e9lulas booleanas, em que 0 representa uma\nc\u00e9lula morta e 1 representa uma c\u00e9lula viva. As c\u00e9lulas normais ocupam\nas posi\u00e7\u00f5es <marimo-tex class=\"arithmatex\">||((i,j) \\in \\{1,\\ldots,N\\}^2||)</marimo-tex>, com <marimo-tex class=\"arithmatex\">||(N &gt; 16||)</marimo-tex>.</span>\n<span class=\"paragraph\">No estado inicial, apenas <marimo-tex class=\"arithmatex\">||((1,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((1,2)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((2,1)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((2,2)||)</marimo-tex> est\u00e3o vivas.\nAs c\u00e9lulas da fronteira inicial mant\u00eam os valores escolhidos no in\u00edcio;\nas da fronteira final mant\u00eam-se mortas.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tp2-exercicio-1-automato-celular\">TP2 \u2014 Exerc\u00edcio 1: aut\u00f3mato celular</h1>\n<span class=\"paragraph\">Considera-se uma grelha de c\u00e9lulas booleanas, em que 0 representa uma\nc\u00e9lula morta e 1 representa uma c\u00e9lula viva. As c\u00e9lulas normais ocupam\nas posi\u00e7\u00f5es <marimo-tex class=\"arithmatex\">||((i,j) \\in \\{1,\\ldots,N\\}^2||)</marimo-tex>, com <marimo-tex class=\"arithmatex\">||(N &gt; 16||)</marimo-tex>.</span>\n<span class=\"paragraph\">No estado inicial, est\u00e3o vivas as nove c\u00e9lulas com <marimo-tex class=\"arithmatex\">||(i,j \\leq 3||)</marimo-tex>.\nAs c\u00e9lulas da fronteira inicial mant\u00eam os valores escolhidos no in\u00edcio;\nas da fronteira final mant\u00eam-se mortas.</span></span>"
           }
         }
       ],
@@ -45,14 +45,21 @@
     },
     {
       "id": "lEQa",
-      "code_hash": "96c8bf2286b126a1b1f2335d9cbbd773",
+      "code_hash": "51800304832dd943f8975d2bb7b85d8b",
       "outputs": [],
       "console": []
     },
     {
       "id": "PKri",
       "code_hash": "b431bfbd46adb3b7849a253fc1b98e69",
-      "outputs": [],
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, o estado inicial tem <strong>9 c\u00e9lulas normais vivas</strong> e <strong>21 c\u00e9lulas vivas na fronteira inicial</strong>.</span></span>"
+          }
+        }
+      ],
       "console": []
     },
     {
@@ -77,7 +84,14 @@
     {
       "id": "BYtC",
       "code_hash": "8914cc0097926f57520424ef6a97fd4f",
-      "outputs": [],
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">No modo <strong>simultaneo</strong>, mudaram <strong>13 c\u00e9lulas normais</strong> na primeira transi\u00e7\u00e3o.</span></span>"
+          }
+        }
+      ],
       "console": []
     },
     {
@@ -88,12 +102,12 @@
     },
     {
       "id": "Kclp",
-      "code_hash": "52815423e488be164bbab13575fe14ae",
+      "code_hash": "203b455b4ef5c79f1603dd5904a31073",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"verificacao-das-propriedades\">Verifica\u00e7\u00e3o das propriedades</h2>\n<span class=\"paragraph\">Para cada <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>, a FSM fica definida pelos estados aceites por\n<code>eh_estado_valido</code>, pelos estados iniciais aceites por\n<code>eh_estado_inicial</code> e pela rela\u00e7\u00e3o de transi\u00e7\u00e3o dada por <code>sucessores</code>.</span>\n<span class=\"paragraph\">As propriedades devem valer para todos os estados iniciais permitidos\ne todas as escolhas de transi\u00e7\u00e3o. Para mostrar que uma propriedade \u00e9\nfalsa, basta encontrar um contraexemplo v\u00e1lido.</span>\n<span class=\"paragraph\">O estado de erro considera apenas as c\u00e9lulas normais: as c\u00e9lulas da\nfronteira podem continuar vivas. Um percurso que alcance esse estado\nrefuta a primeira propriedade. Para refutar a segunda, vamos usar um\nestado inicial que se mant\u00e9m igual para sempre.</span>\n<span class=\"paragraph\">As fronteiras dos exemplos s\u00e3o escolhidas explicitamente. Cada uma\ndessas configura\u00e7\u00f5es tem probabilidade <marimo-tex class=\"arithmatex\">||(2^{-(2N+1)}||)</marimo-tex> de ser gerada,\npelo que todas s\u00e3o admitidas pelo enunciado.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"verificacao-das-propriedades\">Verifica\u00e7\u00e3o das propriedades</h2>\n<span class=\"paragraph\">Para cada <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>, a FSM fica definida pelos estados aceites por\n<code>eh_estado_valido</code>, pelos estados iniciais aceites por\n<code>eh_estado_inicial</code> e pela rela\u00e7\u00e3o de transi\u00e7\u00e3o dada por <code>sucessores</code>.</span>\n<span class=\"paragraph\">As propriedades devem valer para todos os estados iniciais permitidos\ne todas as escolhas de transi\u00e7\u00e3o. Para mostrar que uma propriedade \u00e9\nfalsa, basta encontrar um contraexemplo v\u00e1lido.</span>\n<span class=\"paragraph\">O estado de erro considera apenas as c\u00e9lulas normais: as c\u00e9lulas da\nfronteira podem continuar vivas. Um percurso que alcance esse estado\nrefuta a primeira propriedade. Para refutar a segunda, vamos usar os\npercursos que chegam ao estado de erro.</span>\n<span class=\"paragraph\">As fronteiras dos exemplos s\u00e3o escolhidas explicitamente. Cada uma\ndessas configura\u00e7\u00f5es tem probabilidade <marimo-tex class=\"arithmatex\">||(2^{-(2N+1)}||)</marimo-tex> de ser gerada,\npelo que todas s\u00e3o admitidas pelo enunciado.</span></span>"
           }
         }
       ],
@@ -107,12 +121,12 @@
     },
     {
       "id": "Hstk",
-      "code_hash": "c5633f7b557c28ebb1cc856f45cede18",
+      "code_hash": "5d17c1b4cd3d30a0b3644f689add184f",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"propriedade-1-nunca-se-alcanca-o-estado-de-erro\">Propriedade 1: nunca se alcan\u00e7a o estado de erro</h3>\n<span class=\"paragraph\"><strong>Modo individual.</strong> Escolhemos a fronteira inicial com apenas\n<marimo-tex class=\"arithmatex\">||((0,1)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((0,2)||)</marimo-tex> vivas. Atualizamos, por ordem, <marimo-tex class=\"arithmatex\">||((1,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((1,2)||)</marimo-tex>,\n<marimo-tex class=\"arithmatex\">||((2,1)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((2,2)||)</marimo-tex>.</span>\n<span class=\"paragraph\">Nos respetivos passos, estas c\u00e9lulas t\u00eam 5, 4, 1 e 0 vizinhos vivos.\nTodas morrem quando s\u00e3o atualizadas, ficando as c\u00e9lulas normais\ncompletamente mortas ao fim de quatro transi\u00e7\u00f5es.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"propriedade-1-nunca-se-alcanca-o-estado-de-erro\">Propriedade 1: nunca se alcan\u00e7a o estado de erro</h3>\n<span class=\"paragraph\"><strong>Modo individual.</strong> Escolhemos toda a fronteira inicial morta.\nAtualizamos, por ordem, <marimo-tex class=\"arithmatex\">||((1,2)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((2,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((1,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((2,3)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((2,2)||)</marimo-tex>,\n<marimo-tex class=\"arithmatex\">||((1,3)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((3,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((3,2)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((3,3)||)</marimo-tex>.</span>\n<span class=\"paragraph\">Nos respetivos passos, estas c\u00e9lulas t\u00eam 5, 4, 1, 4, 4, 0, 1, 1 e 0\nvizinhos vivos. Todas morrem quando s\u00e3o atualizadas, ficando as c\u00e9lulas\nnormais completamente mortas ao fim de nove transi\u00e7\u00f5es.</span></span>"
           }
         }
       ],
@@ -120,18 +134,25 @@
     },
     {
       "id": "nWHF",
-      "code_hash": "e442c8afb182259f4b2fa44e26ecbdc4",
-      "outputs": [],
-      "console": []
-    },
-    {
-      "id": "iLit",
-      "code_hash": "741d308c84558b7d2093bc959ca6b55e",
+      "code_hash": "a5f2149a888116458389fe2354df927a",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><strong>Modo simult\u00e2neo.</strong> Escolhemos a fronteira inicial com apenas\n<marimo-tex class=\"arithmatex\">||((0,0)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((0,4)||)</marimo-tex> vivas. Atualizando todas as c\u00e9lulas normais em cada\npasso, chegamos ao estado de erro ao fim de doze transi\u00e7\u00f5es.</span>\n<span class=\"paragraph\">A tabela mostra todas as c\u00e9lulas normais vivas em cada estado do\npercurso. As restantes c\u00e9lulas normais est\u00e3o mortas.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th>Passo</th>\n<th>Atualiza\u00e7\u00e3o</th>\n<th>Normais vivas</th>\n<th>Posi\u00e7\u00f5es vivas</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>0</td>\n<td>in\u00edcio</td>\n<td>9</td>\n<td>[(1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>1</td>\n<td>(1, 2)</td>\n<td>8</td>\n<td>[(1, 1), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>2</td>\n<td>(2, 1)</td>\n<td>7</td>\n<td>[(1, 1), (1, 3), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>3</td>\n<td>(1, 1)</td>\n<td>6</td>\n<td>[(1, 3), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>4</td>\n<td>(2, 3)</td>\n<td>5</td>\n<td>[(1, 3), (2, 2), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>5</td>\n<td>(2, 2)</td>\n<td>4</td>\n<td>[(1, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>6</td>\n<td>(1, 3)</td>\n<td>3</td>\n<td>[(3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>7</td>\n<td>(3, 1)</td>\n<td>2</td>\n<td>[(3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>8</td>\n<td>(3, 2)</td>\n<td>1</td>\n<td>[(3, 3)]</td>\n</tr>\n<tr>\n<td>9</td>\n<td>(3, 3)</td>\n<td>0</td>\n<td>[]</td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "7419e306b14ac2362f795fac8072edc9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><strong>Modo simult\u00e2neo.</strong> Escolhemos a fronteira inicial com apenas\n<marimo-tex class=\"arithmatex\">||((0,4)||)</marimo-tex> viva. Atualizando todas as c\u00e9lulas normais em cada\npasso, chegamos ao estado de erro ao fim de sete transi\u00e7\u00f5es.</span>\n<span class=\"paragraph\">A tabela mostra todas as c\u00e9lulas normais vivas em cada estado do\npercurso. As restantes c\u00e9lulas normais est\u00e3o mortas.</span></span>"
           }
         }
       ],
@@ -139,18 +160,25 @@
     },
     {
       "id": "ZHCJ",
-      "code_hash": "d3bba063840504bc2285d353273398a8",
-      "outputs": [],
-      "console": []
-    },
-    {
-      "id": "ROlb",
-      "code_hash": "c370fe3155e8c5170f0bcac59b442d0e",
+      "code_hash": "3ace8f034a24cacf465bc1a7b5a03dc1",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"propriedade-2-nenhuma-celula-normal-fica-permanentemente-morta-ou-viva\">Propriedade 2: nenhuma c\u00e9lula normal fica permanentemente morta ou viva</h3>\n<span class=\"paragraph\">Escolhemos toda a fronteira inicial morta. O estado inicial cont\u00e9m\napenas o bloco vivo formado por <marimo-tex class=\"arithmatex\">||((1,1)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((1,2)||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||((2,1)||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((2,2)||)</marimo-tex>.</span>\n<span class=\"paragraph\">Cada c\u00e9lula desse bloco tem tr\u00eas vizinhos vivos, pelo que sobrevive.\nCada c\u00e9lula normal morta tem, no m\u00e1ximo, dois vizinhos vivos, pelo que\nn\u00e3o nasce. Logo, nenhuma c\u00e9lula normal muda de valor.</span>\n<span class=\"paragraph\">No modo simult\u00e2neo, a transi\u00e7\u00e3o devolve o mesmo estado. No modo\nindividual, qualquer c\u00e9lula escolhida mant\u00e9m o seu valor. Assim,\neste estado pode repetir-se indefinidamente nos dois modos: as quatro\nc\u00e9lulas do bloco ficam sempre vivas e as restantes ficam sempre mortas.</span>\n<span class=\"paragraph\">A verifica\u00e7\u00e3o abaixo compara todos os sucessores com o pr\u00f3prio estado.\nIsso demonstra que ele \u00e9 est\u00e1vel; observar apenas alguns passos iguais\nde uma simula\u00e7\u00e3o n\u00e3o seria suficiente para justificar uma afirma\u00e7\u00e3o\nsobre todas as escolhas futuras.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th>Passo</th>\n<th>Atualiza\u00e7\u00e3o</th>\n<th>Normais vivas</th>\n<th>Posi\u00e7\u00f5es vivas</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>0</td>\n<td>in\u00edcio</td>\n<td>9</td>\n<td>[(1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)]</td>\n</tr>\n<tr>\n<td>1</td>\n<td>todas</td>\n<td>6</td>\n<td>[(1, 1), (1, 4), (2, 4), (3, 1), (3, 3), (4, 2)]</td>\n</tr>\n<tr>\n<td>2</td>\n<td>todas</td>\n<td>9</td>\n<td>[(1, 3), (1, 4), (1, 5), (2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (4, 2)]</td>\n</tr>\n<tr>\n<td>3</td>\n<td>todas</td>\n<td>7</td>\n<td>[(1, 2), (1, 5), (2, 5), (3, 1), (3, 4), (4, 2), (4, 3)]</td>\n</tr>\n<tr>\n<td>4</td>\n<td>todas</td>\n<td>9</td>\n<td>[(1, 4), (1, 5), (2, 4), (2, 5), (3, 2), (3, 3), (3, 4), (4, 2), (4, 3)]</td>\n</tr>\n<tr>\n<td>5</td>\n<td>todas</td>\n<td>5</td>\n<td>[(1, 3), (3, 2), (3, 5), (4, 2), (4, 4)]</td>\n</tr>\n<tr>\n<td>6</td>\n<td>todas</td>\n<td>2</td>\n<td>[(3, 3), (4, 3)]</td>\n</tr>\n<tr>\n<td>7</td>\n<td>todas</td>\n<td>0</td>\n<td>[]</td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "74142810d8f399cb9c575055c256e689",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"propriedade-2-nenhuma-celula-normal-fica-permanentemente-morta-ou-viva\">Propriedade 2: nenhuma c\u00e9lula normal fica permanentemente morta ou viva</h3>\n<span class=\"paragraph\">Nos dois percursos apresentados, a c\u00e9lula <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> come\u00e7a morta e nunca\nmuda de valor. Ambos terminam no estado de erro, em que todas as c\u00e9lulas\nnormais est\u00e3o mortas.</span>\n<span class=\"paragraph\">Com a fronteira toda morta no modo individual, nenhuma c\u00e9lula pode\nnascer a partir desse estado. No modo simult\u00e2neo, a \u00fanica c\u00e9lula viva\nda fronteira \u00e9 <marimo-tex class=\"arithmatex\">||((0,4)||)</marimo-tex>, que n\u00e3o basta para fazer nascer uma c\u00e9lula normal.\nAssim, os estados finais podem repetir-se indefinidamente e <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex>\npermanece morta nos dois modos.</span>\n<span class=\"paragraph\">A verifica\u00e7\u00e3o abaixo confirma que a c\u00e9lula est\u00e1 morta em todo o\npercurso e compara todos os sucessores dos estados finais com os\npr\u00f3prios estados. Observar apenas alguns passos iguais n\u00e3o seria\nsuficiente para justificar uma afirma\u00e7\u00e3o sobre todas as escolhas futuras.</span></span>"
           }
         }
       ],
@@ -158,18 +186,25 @@
     },
     {
       "id": "qnkX",
-      "code_hash": "660ffae49752d4b0aef6b3a985dc6a2a",
-      "outputs": [],
-      "console": []
-    },
-    {
-      "id": "TqIu",
-      "code_hash": "fbd691ab7fe9fe6813df6517851ad8c1",
+      "code_hash": "44ee90f577d134b3bfd953fdfa1ec226",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"testes-com-diferentes-dimensoes\">Testes com diferentes dimens\u00f5es</h2>\n<span class=\"paragraph\">Repetimos os testes para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(N=25||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(N=40||)</marimo-tex>. Verificamos a\nconfigura\u00e7\u00e3o inicial, a conserva\u00e7\u00e3o das fronteiras, a atualiza\u00e7\u00e3o\nindividual, os dois percursos at\u00e9 ao erro e o bloco est\u00e1vel.</span>\n<span class=\"paragraph\">Testamos tamb\u00e9m um oscilador: tr\u00eas c\u00e9lulas vivas em linha horizontal\npassam a uma linha vertical e regressam \u00e0 posi\u00e7\u00e3o inicial ap\u00f3s duas\ntransi\u00e7\u00f5es simult\u00e2neas. Isto verifica um padr\u00e3o que muda de estado,\nal\u00e9m dos contraexemplos apresentados.</span>\n<span class=\"paragraph\">Os testes com valores concretos complementam a justifica\u00e7\u00e3o geral\npara <marimo-tex class=\"arithmatex\">||(N&gt;16||)</marimo-tex>; por si s\u00f3, n\u00e3o provam uma afirma\u00e7\u00e3o para todos os valores\nde <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, a c\u00e9lula <strong><marimo-tex class=\"arithmatex\">||((17,17)||)</marimo-tex> permanece morta</strong> nos dois percursos. Os estados finais s\u00e3o est\u00e1veis nos respetivos modos. A segunda propriedade \u00e9, portanto, falsa.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "d407da414e54fbc887de12cdb857244e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"testes-com-diferentes-dimensoes\">Testes com diferentes dimens\u00f5es</h2>\n<span class=\"paragraph\">Repetimos os testes para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(N=25||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(N=40||)</marimo-tex>. Verificamos a\nconfigura\u00e7\u00e3o inicial, a conserva\u00e7\u00e3o das fronteiras, a atualiza\u00e7\u00e3o\nindividual, os dois percursos at\u00e9 ao erro e os estados finais est\u00e1veis.</span>\n<span class=\"paragraph\">Testamos tamb\u00e9m um oscilador: tr\u00eas c\u00e9lulas vivas em linha horizontal\npassam a uma linha vertical e regressam \u00e0 posi\u00e7\u00e3o inicial ap\u00f3s duas\ntransi\u00e7\u00f5es simult\u00e2neas. Isto verifica um padr\u00e3o que muda de estado,\nal\u00e9m dos contraexemplos apresentados.</span>\n<span class=\"paragraph\">Os testes com valores concretos complementam a justifica\u00e7\u00e3o geral\npara <marimo-tex class=\"arithmatex\">||(N&gt;16||)</marimo-tex>; por si s\u00f3, n\u00e3o provam uma afirma\u00e7\u00e3o para todos os valores\nde <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>.</span></span>"
           }
         }
       ],
@@ -177,14 +212,21 @@
     },
     {
       "id": "Vxnm",
-      "code_hash": "144612fc198cf865ae5d6eaa726fe055",
+      "code_hash": "704fd2798afc169227f8a30d90ede050",
       "outputs": [],
       "console": []
     },
     {
       "id": "DnEU",
       "code_hash": "94b637d9a54ea84f2ea277e57f86cd70",
-      "outputs": [],
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><table>\n<thead>\n<tr>\n<th>N</th>\n<th>Testes de corre\u00e7\u00e3o</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>17</td>\n<td>Todos passaram</td>\n</tr>\n<tr>\n<td>25</td>\n<td>Todos passaram</td>\n</tr>\n<tr>\n<td>40</td>\n<td>Todos passaram</td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
       "console": []
     },
     {
@@ -240,12 +282,12 @@
     },
     {
       "id": "nHfw",
-      "code_hash": "1e46195c6ff0ef22db1205f773e65b46",
+      "code_hash": "ccd44d80ea2693d424a4fef0eaa1b3ae",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"conclusoes\">Conclus\u00f5es</h2>\n<table>\n<thead>\n<tr>\n<th>Propriedade</th>\n<th>Individual</th>\n<th>Simult\u00e2neo</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Nunca se alcan\u00e7a o estado de erro</td>\n<td>Falsa: erro em 4 passos</td>\n<td>Falsa: erro em 12 passos</td>\n</tr>\n<tr>\n<td>Nenhuma c\u00e9lula fica permanentemente morta ou viva</td>\n<td>Falsa: bloco est\u00e1vel</td>\n<td>Falsa: bloco est\u00e1vel</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><strong>Os contraexemplos funcionam para qualquer <marimo-tex class=\"arithmatex\">||(N&gt;16||)</marimo-tex>.</strong> No percurso\nindividual, apenas s\u00e3o atualizadas as quatro c\u00e9lulas do bloco inicial.\nAcrescentar linhas ou colunas mortas n\u00e3o altera essas transi\u00e7\u00f5es.</span>\n<span class=\"paragraph\">No percurso simult\u00e2neo apresentado para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, as c\u00e9lulas normais vivas\nnunca ultrapassam a linha 4 nem a coluna 5. Ao aumentar <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>, as novas\nc\u00e9lulas e as novas partes da fronteira inicial s\u00e3o escolhidas mortas.\nFicam longe das c\u00e9lulas vivas e n\u00e3o podem nascer, pois n\u00e3o t\u00eam tr\u00eas\nvizinhos vivos. Por indu\u00e7\u00e3o nos passos do percurso, as mesmas posi\u00e7\u00f5es\ncontinuam vivas em cada estado, chegando ao erro no passo 12. As\nfronteiras inferior e direita n\u00e3o influenciam este percurso.</span>\n<span class=\"paragraph\">O argumento do bloco est\u00e1vel tamb\u00e9m n\u00e3o depende de <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>: as quatro\nc\u00e9lulas vivas mant\u00eam tr\u00eas vizinhos vivos e nenhuma c\u00e9lula morta tem\ntr\u00eas vizinhos vivos.</span>\n<span class=\"paragraph\">Estes resultados refutam as propriedades universais. N\u00e3o significam\nque todas as fronteiras levem ao erro ou que todos os percursos sejam\nest\u00e1veis. N\u00e3o foi necess\u00e1rio enumerar todo o espa\u00e7o de estados: os\npercursos v\u00e1lidos e o estado est\u00e1vel constituem os contraexemplos.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"conclusoes\">Conclus\u00f5es</h2>\n<table>\n<thead>\n<tr>\n<th>Propriedade</th>\n<th>Individual</th>\n<th>Simult\u00e2neo</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Nunca se alcan\u00e7a o estado de erro</td>\n<td>Falsa: erro em 9 passos</td>\n<td>Falsa: erro em 7 passos</td>\n</tr>\n<tr>\n<td>Nenhuma c\u00e9lula fica permanentemente morta ou viva</td>\n<td>Falsa: c\u00e9lula <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> sempre morta</td>\n<td>Falsa: c\u00e9lula <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> sempre morta</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><strong>Os contraexemplos funcionam para qualquer <marimo-tex class=\"arithmatex\">||(N&gt;16||)</marimo-tex>.</strong> No percurso\nindividual, apenas s\u00e3o atualizadas as nove c\u00e9lulas do bloco inicial.\nAcrescentar linhas ou colunas mortas n\u00e3o altera essas transi\u00e7\u00f5es.</span>\n<span class=\"paragraph\">No percurso simult\u00e2neo apresentado para <marimo-tex class=\"arithmatex\">||(N=17||)</marimo-tex>, as c\u00e9lulas normais vivas\nnunca ultrapassam a linha 4 nem a coluna 5. Ao aumentar <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>, as novas\nc\u00e9lulas e as novas partes da fronteira inicial s\u00e3o escolhidas mortas.\nFicam longe das c\u00e9lulas vivas e n\u00e3o podem nascer, pois n\u00e3o t\u00eam tr\u00eas\nvizinhos vivos. Por indu\u00e7\u00e3o nos passos do percurso, as mesmas posi\u00e7\u00f5es\ncontinuam vivas em cada estado, chegando ao erro no passo 7. As\nfronteiras inferior e direita n\u00e3o influenciam este percurso.</span>\n<span class=\"paragraph\">O argumento da c\u00e9lula permanentemente morta tamb\u00e9m n\u00e3o depende de <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>:\n<marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> fica longe das c\u00e9lulas vivas em ambos os percursos. Os estados\nfinais s\u00e3o est\u00e1veis, pelo que ela continua morta indefinidamente.</span>\n<span class=\"paragraph\">Estes resultados refutam as propriedades universais. N\u00e3o significam\nque todas as fronteiras levem ao erro ou que todos os percursos sejam\nest\u00e1veis. N\u00e3o foi necess\u00e1rio enumerar todo o espa\u00e7o de estados: os\npercursos v\u00e1lidos e os estados finais est\u00e1veis constituem os contraexemplos.</span></span>"
           }
         }
       ],
