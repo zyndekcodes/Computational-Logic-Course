@@ -1,18 +1,20 @@
 import marimo
 
+__generated_with = "0.26.0"
 app = marimo.App()
 
 
 @app.cell
 def _():
     from z3 import And, Or, Bool, Not, Solver, sat, substitute, unsat, BoolSort
-    return And, Or, Bool, Not, Solver, sat, substitute, unsat, BoolSort
 
-# Ponto 1 do enunciado:
+    return And, Bool, BoolSort, Not, Or, Solver, sat, substitute
+
 
 @app.cell
 def _():
     import marimo as mo
+
     return (mo,)
 
 
@@ -36,9 +38,8 @@ def _(mo):
     Começamos com todos os processos inativos e só o processo 0 tem o
     testemunho. Com $N=2$, isto dá `001 | 000` na ordem $(w,c,t)$.
     """)
-    return
 
-# bloco de inicializaçao de estados
+
 @app.cell
 def _(And, Bool, Not):
     def criar_estado(N, instante):
@@ -47,7 +48,7 @@ def _(And, Bool, Not):
             w = Bool(f"w{i}_{instante}")
             c = Bool(f"c{i}_{instante}")
             t = Bool(f"t{i}_{instante}")
-            
+        
             estado.append((w, c, t))
 
         return estado
@@ -64,13 +65,11 @@ def _(And, Bool, Not):
     return condicao_inicial, criar_estado
 
 
-# teste para o marimo da inicializaçao de estados
 @app.cell
 def _(condicao_inicial, criar_estado):
     estado0 = criar_estado(2, 0)
     I = condicao_inicial(estado0)
     return I, estado0
-
 
 
 @app.cell(hide_code=True)
@@ -93,7 +92,6 @@ def _(mo):
     o vizinho do último processo. Em cada ação, os bits que ficam fora do
     efeito mantêm o valor que tinham antes.
     """)
-    return
 
 
 @app.cell
@@ -122,7 +120,7 @@ def _(And, Not, Or):
             w_prox, c_prox, t_prox = seguinte[j]
 
             condicoes.extend([c_prox == c, t_prox == t])
-            
+        
             if j != i:
                 condicoes.append(w_prox == w)
 
@@ -201,8 +199,7 @@ def _(And, Not, Or):
             passar(atual, i, seguinte),
         )
 
-    return entrar, passar, pedir, regenerar, sair, transicao_processos
-
+    return regenerar, transicao_processos
 
 
 @app.cell(hide_code=True)
@@ -221,14 +218,13 @@ def _(mo):
     E(s)=\bigvee_{0\leq i<j<N}\bigl(c_i(s)\land c_j(s)\bigr).
     $$
     """)
-    return
 
 
 @app.cell
 def _(And, Or, transicao_processos):
     def transicao(atual, seguinte):
         opcoes = []
-        
+    
         for i in range(len(atual)):
             opcoes.append(transicao_processos(atual, i, seguinte))
 
@@ -242,7 +238,8 @@ def _(And, Or, transicao_processos):
                 pares.append(And(estado[i][1], estado[j][1]))
 
         return Or(pares)                    
-        
+
+    return erro, transicao
 
 
 @app.cell(hide_code=True)
@@ -257,7 +254,6 @@ def _(mo):
     Obtivemos `unsat`, pelo que a exclusão mútua é respeitada em todos os
     passos que saem do estado inicial.
     """)
-    return
 
 
 @app.cell
@@ -269,10 +265,6 @@ def _(I, Solver, criar_estado, erro, estado0, transicao):
     _solver.add(I, T, erro(estado1))
     print(_solver.check())
 
-    return T, estado1
-
-
-# Ponto 2 do enunciado:
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -298,11 +290,10 @@ def _(mo):
     Um resultado `sat` dá-nos um contraexemplo ao passo indutivo para
     o valor de $k$ que testámos.
     """)
-    return
 
 
 @app.cell
-def _(Not, Or, sat, Solver, criar_estado, erro, transicao):
+def _(Not, Or, Solver, criar_estado, erro, sat, transicao):
     def passo_indutivo(N, k):
         solver = Solver()
         estados = []
@@ -364,10 +355,6 @@ def _(passo_indutivo):
                 for _instante, _estado in enumerate(_traco):
                     print(f"  s{_instante} = {_estado}")
 
-    return
-
-
-
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -393,10 +380,7 @@ def _(mo):
     conservam o número de testemunhos, o estado $s_0$ da tabela é inacessível
     a partir de $I$.
     """)
-    return
 
-
-# Ponto 3 do enunciado
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -424,10 +408,8 @@ def _(mo):
     invariante vale no início, continua a valer após cada passo e exclui
     a possibilidade de dois processos na secção crítica ao mesmo tempo.
     """)
-    return
 
 
-# PDR
 @app.cell
 def _():
     from pdr_lia import app as app_pdr
@@ -439,7 +421,6 @@ def _():
 async def _(app_pdr):
     _notebook_pdr = await app_pdr.embed()
     PDR = _notebook_pdr.defs["PDR"]
-
     return (PDR,)
 
 
@@ -492,10 +473,10 @@ def _(condicao_inicial, criar_estado, erro, substitute, transicao):
 
 
 @app.cell
-def _(And, Not, Solver):
+def _(Not, Solver):
     def verificar_invariante(sistema_pdr, invariante):
         invariante_seguinte = sistema_pdr.linha(invariante)
-        
+    
         solverI = Solver()
         inicial = sistema_pdr.ramos[("inicio", "anel")]
         solverI.add(inicial, Not(invariante_seguinte))
@@ -512,12 +493,13 @@ def _(And, Not, Solver):
         resultadoE = solverE.check()
 
         return resultadoI, resultadoT, resultadoE
-    
+
+
     return (verificar_invariante,)
 
 
 @app.cell
-def _(criar_sistema_pdr, PDR, verificar_invariante):
+def _(PDR, criar_sistema_pdr, verificar_invariante):
     _N = 2
     _sistema_pdr = criar_sistema_pdr(_N)
     _pdr = PDR(_sistema_pdr)
@@ -531,7 +513,7 @@ def _(criar_sistema_pdr, PDR, verificar_invariante):
         print(_invariante.sexpr())
         print(f"Estado inicial {_resI} | Transição {_resT} | Exclusão do erro {_resE}")
 
-#Interpolantes
+
 @app.cell
 def _():
     from cap4_1_mc_interpolantes import app as app_interpolantes
@@ -546,12 +528,11 @@ async def _(app_interpolantes):
     SFOTS = _notebook.defs["SFOTS"]
     model_check = _notebook.defs["model_check"]
     interpolante_chc = _notebook.defs["INTERPOLANTES"]["Spacer (CHC)"]
-
     return SFOTS, interpolante_chc, model_check
 
 
 @app.cell
-def _(BoolSort, criar_estado, condicao_inicial, transicao, erro, SFOTS):
+def _(BoolSort, SFOTS, condicao_inicial, criar_estado, erro, transicao):
     def criar_sistema_interpolantes(N, relacao_transicao=transicao):
         estado_base = criar_estado(N, 0)
         tipos = {}
@@ -591,7 +572,13 @@ def _(BoolSort, criar_estado, condicao_inicial, transicao, erro, SFOTS):
 
 
 @app.cell
-def _(criar_sistema_interpolantes, model_check, interpolante_chc, criar_sistema_pdr, verificar_invariante):
+def _(
+    criar_sistema_interpolantes,
+    criar_sistema_pdr,
+    interpolante_chc,
+    model_check,
+    verificar_invariante,
+):
     _N = 2
     _sistema_interpolantes = criar_sistema_interpolantes(_N)
     _veredicto, _certificado, _registo = model_check(_sistema_interpolantes, interpolante_chc)
@@ -605,8 +592,6 @@ def _(criar_sistema_interpolantes, model_check, interpolante_chc, criar_sistema_
         print(_invariante.sexpr())
         print(f"Estado inicial {_resI} | Transição {_resT} | Exclusão do erro {_resE}")
 
-
-# Ponto 4 do enunciado
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -635,17 +620,16 @@ def _(mo):
     Quando obtivemos `sat`, reconstruímos o traço com os valores que o
     modelo do Z3 atribuiu aos bits de cada processo.
     """)
-    return
 
 
 @app.cell
 def _(Or, regenerar, transicao_processos):
     def transicao_variante(atual, seguinte):
         opcoes = []
-        
+    
         for i in range(len(atual)):
             opcoes.append(Or(transicao_processos(atual, i, seguinte), regenerar(atual, i, seguinte)))
-    
+
         return Or(opcoes)
 
     return (transicao_variante,)
@@ -658,23 +642,26 @@ def _(PDR, criar_sistema_pdr, transicao_variante):
     _pdr = PDR(_sistema_pdr)
     _resultado = _pdr.resolve()[0]
     print(f"PDR com regeneração para N={_N} — {_resultado}")
-    return
 
 
 @app.cell
-def _(criar_sistema_interpolantes, interpolante_chc, model_check, transicao_variante):
+def _(
+    criar_sistema_interpolantes,
+    interpolante_chc,
+    model_check,
+    transicao_variante,
+):
     _N = 2
     _sistema_interpolantes = criar_sistema_interpolantes(_N, transicao_variante)
     _veredicto = model_check(_sistema_interpolantes, interpolante_chc)[0]
     print(f"Interpolantes via CHCs com regeneração para N={_N} — {_veredicto}")
-    return
 
 
 @app.cell
-def _(criar_estado, condicao_inicial, Solver, transicao_variante, erro, sat):
+def _(Solver, condicao_inicial, criar_estado, erro, sat, transicao_variante):
     def bmc_variante(N, k):
         estados = []
-        
+    
         for i in range(k + 1):
             estados.append(criar_estado(N, i))
 
@@ -691,7 +678,7 @@ def _(criar_estado, condicao_inicial, Solver, transicao_variante, erro, sat):
         if resultado == sat:
             modelo = solver.model()
             valores = []
-            
+        
             for estado in estados:
                 passo = []
 
@@ -705,10 +692,10 @@ def _(criar_estado, condicao_inicial, Solver, transicao_variante, erro, sat):
                 valores.append(passo)
 
             return resultado, valores
-        
+    
         return resultado, None
 
-    return (bmc_variante, )
+    return (bmc_variante,)
 
 
 @app.cell
@@ -721,8 +708,6 @@ def _(bmc_variante):
             if _traco is not None:
                 for _instante, _estado in enumerate(_traco):
                     print(f"  s{_instante} = {_estado}")
-
-    return
 
 
 @app.cell(hide_code=True)
@@ -748,7 +733,62 @@ def _(mo):
     um consegue entrar na secção crítica com o próprio testemunho. Em
     $s_5$, os dois têm $c=1$ e a exclusão mútua falha.
     """)
-    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Comparação dos métodos
+
+    Para cada tamanho do anel correu-se os três métodos nas duas variantes. Queremos saber se chegam à mesma conclusão e como muda o tempo quando aumentamos o número de processos. Para dois e três processos, confirmamos também o resultado por BFS percorrendo todos os estados alcançáveis.
+
+    Na tabela cada método tem o seu contador. No PDR contamos frames, nos interpolantes contamos os pares distintos `(n,m)` e no Spacer contamos as consultas internas. Para comparar os invariantes, a escrita foi feita para cada um sobre os bits do anel, simplificamos a fórmula e contamos os seus nós incluindo as repetições. Confirmamos que cada invariante vale no início, se mantém após uma transição e exclui o erro.
+
+    Fomos de dois processos até cinco parando no primeiro tamanho em que algum método fica sem resposta conclusiva. Cada execução tem um limite de 60 segundos. A coluna `segundos` mede a construção do modelo e a procura da resposta. O limite de 60 segundos inclui também o arranque e a validação. No PDR permitimos até 20 frames e 2000 passos. Nos interpolantes usamos `max_iter=16` e `max_maj=14`.
+    """)
+
+
+@app.cell
+def funcoes15(
+    PDR,
+    criar_sistema_interpolantes,
+    criar_sistema_pdr,
+    interpolante_chc,
+    model_check,
+    transicao,
+    transicao_variante,
+    verificar_invariante,
+):
+    api15 = (
+        PDR,
+        criar_sistema_pdr,
+        criar_sistema_interpolantes,
+        model_check,
+        interpolante_chc,
+        transicao,
+        transicao_variante,
+        verificar_invariante,
+    )
+
+
+@app.cell
+def _(mo):
+    from comparacao import comparar
+
+    linhas15, ultimo15 = comparar()
+
+    mensagem15 = "Nenhum tamanho teve seis respostas conclusivas."
+    if (ultimo15 is not None):
+        mensagem15 = f"O maior N com seis respostas conclusivas foi **{ultimo15}**."
+
+    mo.vstack([mo.ui.table(linhas15, pagination=False), mo.md(mensagem15),])
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Para dois e três processos, os três métodos concordaram que o anel original é seguro e que a regeneração permite violar a exclusão mútua. Com quatro processos, o PDR atingiu o limite de 60 segundos nas duas variantes, enquanto os interpolantes só conseguiram concluir o caso com regeneração, em 14,48 segundos. O Spacer foi o único a concluir os dois casos para quatro processos ambos em menos de um segundo.
+    """)
 
 
 if __name__ == "__main__":
