@@ -683,7 +683,7 @@ def experiencias(timeout):
 def _():
     mo.md(r"""
     ### Experiências com o Spacer
-    Usamos o mesmo timeout de 1000 ms por consulta e testamos os dois lados do limite para 2, 4, 6 e 8 bits. Com `sat`, confirmamos separadamente as nove cláusulas do modelo. Com `unsat`, procuramos o percurso concreto na fronteira. Um `unknown` é inconclusivo; a prova por invariante acima continua a aplicar-se.
+    Usamos o mesmo timeout de 1000 ms por consulta e testamos os dois lados do limite para 2, 4, 6 e 8 bits, demos um segundo a cada consulta para comparar todos os casos com o mesmo limite e conseguir correr a tabela toda em pouco tempo. Com `sat`, confirmamos separadamente as nove cláusulas do modelo. Com `unsat`, procuramos o percurso concreto na fronteira. Um `unknown` é inconclusivo; a prova por invariante acima continua a aplicar-se.
     """)
 
 
