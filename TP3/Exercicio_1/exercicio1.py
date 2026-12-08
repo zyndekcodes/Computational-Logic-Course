@@ -48,7 +48,7 @@ def _(And, Bool, Not):
             w = Bool(f"w{i}_{instante}")
             c = Bool(f"c{i}_{instante}")
             t = Bool(f"t{i}_{instante}")
-        
+    
             estado.append((w, c, t))
 
         return estado
@@ -120,7 +120,7 @@ def _(And, Not, Or):
             w_prox, c_prox, t_prox = seguinte[j]
 
             condicoes.extend([c_prox == c, t_prox == t])
-        
+    
             if j != i:
                 condicoes.append(w_prox == w)
 
@@ -224,7 +224,7 @@ def _(mo):
 def _(And, Or, transicao_processos):
     def transicao(atual, seguinte):
         opcoes = []
-    
+
         for i in range(len(atual)):
             opcoes.append(transicao_processos(atual, i, seguinte))
 
@@ -476,7 +476,7 @@ def _(condicao_inicial, criar_estado, erro, substitute, transicao):
 def _(Not, Solver):
     def verificar_invariante(sistema_pdr, invariante):
         invariante_seguinte = sistema_pdr.linha(invariante)
-    
+
         solverI = Solver()
         inicial = sistema_pdr.ramos[("inicio", "anel")]
         solverI.add(inicial, Not(invariante_seguinte))
@@ -626,7 +626,7 @@ def _(mo):
 def _(Or, regenerar, transicao_processos):
     def transicao_variante(atual, seguinte):
         opcoes = []
-    
+
         for i in range(len(atual)):
             opcoes.append(Or(transicao_processos(atual, i, seguinte), regenerar(atual, i, seguinte)))
 
@@ -661,7 +661,7 @@ def _(
 def _(Solver, condicao_inicial, criar_estado, erro, sat, transicao_variante):
     def bmc_variante(N, k):
         estados = []
-    
+
         for i in range(k + 1):
             estados.append(criar_estado(N, i))
 
@@ -678,7 +678,7 @@ def _(Solver, condicao_inicial, criar_estado, erro, sat, transicao_variante):
         if resultado == sat:
             modelo = solver.model()
             valores = []
-        
+    
             for estado in estados:
                 passo = []
 
@@ -692,7 +692,7 @@ def _(Solver, condicao_inicial, criar_estado, erro, sat, transicao_variante):
                 valores.append(passo)
 
             return resultado, valores
-    
+
         return resultado, None
 
     return (bmc_variante,)
@@ -782,12 +782,418 @@ def _(mo):
         mensagem15 = f"O maior N com seis respostas conclusivas foi **{ultimo15}**."
 
     mo.vstack([mo.ui.table(linhas15, pagination=False), mo.md(mensagem15),])
+    return (linhas15,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     Para dois e três processos, os três métodos concordaram que o anel original é seguro e que a regeneração permite violar a exclusão mútua. Com quatro processos, o PDR atingiu o limite de 60 segundos nas duas variantes, enquanto os interpolantes só conseguiram concluir o caso com regeneração, em 14,48 segundos. O Spacer foi o único a concluir os dois casos para quatro processos ambos em menos de um segundo.
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## O invariante do testemunho
+
+    No anel original há sempre exatamente um testemunho. Além disso qualquer processo que esteja na secção crítica tem esse testemunho. Chamámos $J$ ao conjunto destas duas condições. Se dois processos estivessem na secção crítica ao mesmo tempo, os dois teriam o testemunho. Logo $J$ garante a exclusão mútua.
+
+    No início só o processo 0 tem o testemunho e ninguém está na secção crítica. A ação `pedir` mantém estas duas condições. Para `entrar`, o processo já tem de ter o testemunho e fica com ele. Ao `sair`, deixa a secção crítica e entrega o testemunho ao vizinho. A ação `passar` faz a mesma entrega a partir de um processo inativo. Assim todas as ações preservam $J$.
+
+    Para dois processos comparamos também $J$ com os invariantes encontrados pelo PDR e pelos interpolantes. Para testar se uma fórmula implica outra, procuramos um estado em que a primeira seja verdadeira e a segunda falsa.
+    """)
+
+
+@app.cell
+def _(And, Not, Or):
+    def invariante_manual(estado):
+        testemunhos = []
+        condicoes = []
+
+        for w, c, t in estado:
+            testemunhos.append(t)
+            condicoes.append(Or(Not(c), t))
+
+        condicoes.append(Or(testemunhos))
+
+        for i in range(len(estado)):
+            for j in range(i + 1, len(estado)):
+                condicoes.append(Not(And(testemunhos[i], testemunhos[j])))
+
+        return And(condicoes)
+
+    return (invariante_manual,)
+
+
+@app.cell
+def _(
+    Not,
+    PDR,
+    Solver,
+    criar_estado,
+    criar_sistema_interpolantes,
+    criar_sistema_pdr,
+    interpolante_chc,
+    invariante_manual,
+    mo,
+    model_check,
+    verificar_invariante,
+):
+    import z3 as _z3
+    from comparacao import passar_a_inteiros as _passar_a_inteiros
+
+    _estado = criar_estado(2, 0)
+    _anel = criar_sistema_pdr(2)
+    _manual = invariante_manual(_estado)
+
+    _inteiros = criar_sistema_pdr(2)
+    _passar_a_inteiros(_inteiros)
+    _resultado, _certificado = PDR(_inteiros, max_N=20, max_passos=2000).resolve()
+    assert _resultado == "sat"
+
+    _trocas = []
+    for _inteiro, _bit in zip(_inteiros.X, _anel.X):
+        _trocas.append((_inteiro, _z3.If(_bit, 1, 0)))
+
+    _pdr = _z3.substitute(_certificado["anel"], *_trocas)
+
+    _sf = criar_sistema_interpolantes(2)
+    _resultado, _certificado, _ = model_check(
+        _sf, interpolante_chc, max_iter=16, max_maj=14
+    )
+    assert _resultado == "safe"
+    _itp = _certificado[0]
+
+    for _inv in (_manual, _pdr, _itp):
+        assert verificar_invariante(_anel, _inv) == (
+            _z3.unsat, _z3.unsat, _z3.unsat
+        )
+
+    _linhas = []
+
+    for _nome, _inv in (("PDR", _pdr), ("Interpolantes", _itp)):
+        for _de, _a, _para, _b in (
+            ("Manual", _manual, _nome, _inv),
+            (_nome, _inv, "Manual", _manual),
+        ):
+            _solver = Solver()
+            _solver.add(_a, Not(_b))
+            _res = _solver.check()
+            assert _res in (_z3.sat, _z3.unsat)
+
+            _exemplo = []
+            if _res == _z3.sat:
+                _modelo = _solver.model()
+                for _processo in _estado:
+                    _bits = ""
+                    for _bit in _processo:
+                        if _z3.is_true(_modelo.eval(_bit, model_completion=True)):
+                            _bits += "1"
+                        else:
+                            _bits += "0"
+                    _exemplo.append(_bits)
+
+            _linhas.append({
+                "implicação": f"{_de} → {_para}",
+                "contraexemplo": str(_res),
+                "estado (w,c,t)": " | ".join(_exemplo),
+            })
+
+    mo.ui.table(_linhas, pagination=False)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Reforço da k-indução
+
+    Anteriormente já vimos que a exclusão mútua por si só falha no passo indutivo. Vamos repetir o teste com $k=1$, primeiro com a propriedade original $P=\neg E$ e depois com a propriedade reforçada $P=\neg E\land J$, onde $J$ é o invariante do testemunho.
+
+    No caso base procuramos um estado inicial que viole $P$. No passo indutivo procuramos uma transição de um estado que satisfaz $P$ para outro que a viola. Se as duas consultas derem `unsat`, a propriedade fica provada por indução.
+    """)
+
+
+@app.cell
+def _(
+    And,
+    Not,
+    Solver,
+    condicao_inicial,
+    criar_estado,
+    erro,
+    invariante_manual,
+    transicao,
+):
+    def inducao_um_passo(N, reforcar):
+        atual = criar_estado(N, 0)
+        seguinte = criar_estado(N, 1)
+
+        propriedade = Not(erro(atual))
+        propriedade_seguinte = Not(erro(seguinte))
+
+        if (reforcar):
+            propriedade = And(propriedade, invariante_manual(atual))
+            propriedade_seguinte = And(propriedade_seguinte, invariante_manual(seguinte))
+
+        base = Solver()
+        base.add(condicao_inicial(atual), Not(propriedade))
+
+        passo = Solver()
+        passo.add(propriedade, transicao(atual, seguinte), Not(propriedade_seguinte))
+
+        return str(base.check()), str(passo.check())
+
+    return (inducao_um_passo,)
+
+
+@app.cell
+def _(inducao_um_passo, mo):
+    _linhas = []
+
+    for _N in (2, 3):
+        for _reforcar in (False, True):
+            _base, _passo = inducao_um_passo(_N, _reforcar)
+
+            assert _base == "unsat"
+            if (_reforcar):
+                assert _passo == "unsat"
+            else:
+                assert _passo == "sat"
+
+            _linhas.append({
+                "N": _N,
+                "com invariante": _reforcar,
+                "base": _base,
+                "passo": _passo,
+            })
+
+    mo.ui.table(_linhas, pagination=False)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Sem o reforço, o passo indutivo pode começar num estado como `011 | 101`. Só o primeiro processo está na secção crítica, mas ambos têm o testemunho. Basta o segundo entrar para a exclusão mútua falhar.
+
+    O invariante $J$ exclui esse estado de partida. Para dois e três processos, a propriedade reforçada dá `unsat` tanto na base como no passo. Assim, nestes casos, $k=1$ já chega para provar a exclusão mútua.
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Anel Bidirecional
+
+    Nesta variante quando um processo passa o testemunho ou sai da secção crítica, pode entregá-lo ao vizinho da esquerda ou ao da direita. Em cada passo só um dos vizinhos o recebe.
+
+    Com três processos já conseguimos distinguir os dois anéis. No estado inicial, o processo 0 tem o testemunho. No anel original, só o consegue passar ao processo 1. No bidirecional, também o consegue passar diretamente ao processo 2.
+
+    O invariante do bónus 1 continua a aplicar-se. A direção da passagem muda quem recebe o testemunho, mas continua a existir exatamente um. Como um processo precisa dele para entrar na secção crítica, a exclusão mútua mantém-se.
+    """)
+
+
+@app.cell
+def _(Or, transicao):
+    def transicao_bidirecional(atual, seguinte):
+        direita = transicao(atual, seguinte)
+        esquerda = transicao(list(reversed(atual)), list(reversed(seguinte)))
+        return Or(direita, esquerda)
+
+    return (transicao_bidirecional,)
+
+
+@app.cell
+def _(
+    Not,
+    Solver,
+    condicao_inicial,
+    criar_estado,
+    erro,
+    invariante_manual,
+    mo,
+    transicao,
+    transicao_bidirecional,
+):
+    def _consulta(*condicoes):
+        solver = Solver()
+        solver.add(*condicoes)
+        return str(solver.check())
+
+    _atual = criar_estado(3, 0)
+    _seguinte = criar_estado(3, 1)
+    _inicio = condicao_inicial(_atual)
+
+    _teste_original = _consulta(
+        _inicio,
+        transicao(_atual, _seguinte),
+        _seguinte[2][2],
+    )
+
+    _teste_bidirecional = _consulta(
+        _inicio,
+        transicao_bidirecional(_atual, _seguinte),
+        _seguinte[2][2],
+    )
+
+    assert _teste_original == "unsat"
+    assert _teste_bidirecional == "sat"
+
+    _linhas = []
+
+    for _N in (2, 3, 4, 5):
+        _x = criar_estado(_N, 0)
+        _y = criar_estado(_N, 1)
+        _inv = invariante_manual(_x)
+        _inv_seguinte = invariante_manual(_y)
+
+        _base = _consulta(condicao_inicial(_x), Not(_inv))
+        _passo = _consulta(_inv, transicao_bidirecional(_x, _y), Not(_inv_seguinte))
+        _erro = _consulta(_inv, erro(_x))
+
+        assert (_base, _passo, _erro) == ("unsat", "unsat", "unsat")
+
+        _linhas.append({
+            "N": _N,
+            "início": _base,
+            "preservação": _passo,
+            "erro": _erro,
+        })
+
+    mo.vstack([
+        mo.md(
+            f"Para passar de 0 para 2 num passo, obtivemos **{_teste_original}** "
+            f"no anel original e **{_teste_bidirecional}** no bidirecional."
+        ),
+        mo.ui.table(_linhas, pagination=False),
+    ])
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## PDR proposicional
+
+    Comparámos o PDR com inteiros da alínea 1.5 com o PDR proposicional em pySMT da 2.ª parte do Capítulo 4. Usámos o mesmo anel com dois processos, primeiro na versão original e depois com regeneração.
+
+    O PDR proposicional começa com a condição inicial no frame 0. Em cada novo frame procura um estado de erro. Se encontrar um, tenta recuar pelas transições até ao início. Quando um estado não tem predecessor no frame anterior, bloqueia essa combinação de bits.
+
+    Limitámos a experiência ao nível 8. Na tabela, "limite" significa que o algoritmo chegou a esse nível sem decidir se o sistema é seguro.
+    """)
+
+
+@app.cell
+def _():
+    import pysmt.shortcuts as smt
+
+    def pdr_proposicional(sistema, limite):
+        atuais = [smt.Symbol(str(x)) for x in sistema.X]
+        seguintes = [smt.Symbol(str(x)) for x in sistema.Xp]
+
+        para_seguinte = dict(zip(atuais, seguintes))
+        para_atual = dict(zip(seguintes, atuais))
+
+        with smt.Solver(name="z3") as solver:
+            converter = solver.converter.back
+
+            inicio = converter(sistema.ramos["inicio", "anel"]).substitute(para_atual)
+            passo = converter(sistema.ramos["anel", "anel"])
+            erro = converter(sistema.ramos["anel", "erro"])
+
+            frames = [inicio]
+
+            def obter_estado(formula):
+                if (not solver.solve([formula])):
+                    return None
+
+                bits = []
+                for x in atuais:
+                    bits.append(smt.Iff(x, solver.get_value(x)))
+                return smt.And(bits)
+
+            def chega_ao_inicio(cubo):
+                for i in range(len(frames) - 1, 0, -1):
+                    proximo = cubo.substitute(para_seguinte)
+                    anterior = obter_estado(
+                        smt.And(frames[i - 1], passo, smt.Not(cubo), proximo)
+                    )
+
+                    if (anterior is None):
+                        for j in range(1, i + 1):
+                            frames[j] = smt.And(frames[j], smt.Not(cubo))
+                        return False
+
+                    cubo = anterior
+
+                return True
+
+            while True:
+                nivel = len(frames) - 1
+                mau = obter_estado(smt.And(frames[nivel], erro))
+
+                if (mau is not None):
+                    if (chega_ao_inicio(mau)):
+                        return "inseguro", nivel
+                else:
+                    if (nivel > 0):
+                        diferentes = smt.Not(smt.Iff(frames[nivel], frames[nivel - 1]))
+                        if (not solver.solve([diferentes])):
+                            return "seguro", nivel
+
+                    if (nivel == limite):
+                        return "limite", nivel
+
+                    frames.append(smt.TRUE())
+
+    return (pdr_proposicional,)
+
+
+@app.cell
+def _(
+    criar_sistema_pdr,
+    linhas15,
+    mo,
+    pdr_proposicional,
+    transicao,
+    transicao_variante,
+):
+    _linhas = []
+
+    for _variante, _transicao in (
+        ("original", transicao),
+        ("regeneracao", transicao_variante),
+    ):
+        _sistema = criar_sistema_pdr(2, _transicao)
+        _resultado, _nivel = pdr_proposicional(_sistema, 8)
+
+        for _medicao in linhas15:
+            if (
+                _medicao["N"] == 2
+                and _medicao["variante"] == _variante
+                and _medicao["método"] == "pdr"
+            ):
+                _linhas.append({
+                    "N": 2,
+                    "variante": _variante,
+                    "PDR com inteiros (1.5)": _medicao["resultado"],
+                    "último nível com inteiros": _medicao["contador"],
+                    "PDR proposicional": _resultado,
+                    "último nível proposicional": _nivel,
+                })
+
+    mo.ui.table(_linhas, pagination=False)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Com dois processos, o PDR com inteiros provou a segurança do anel original. A versão proposicional chegou ao limite de oito níveis. Na variante com regeneração, os dois métodos encontraram o erro.
+
+    Para perceber por que a versão proposicional continua no anel original, podemos olhar para o estado `011 | 101`, com os bits na ordem `(w,c,t)`. Só o processo 0 está na secção crítica, mas ambos têm o testemunho. Se o processo 1 entrar, chegamos ao estado de erro `011 | 011`.
+
+    Cada novo frame começa a aceitar todos os estados. Nesse frame, o algoritmo só bloqueia combinações completas de bits que já estão em erro. Depois de as bloquear, o frame ainda aceita `011 | 101`, porque nesse estado só há um processo na secção crítica. Já o frame anterior teve de excluir `011 | 101` para conseguir bloquear o seu sucessor `011 | 011`.
+
+    Assim, os dois últimos frames continuam a discordar pelo menos neste estado. Como esta versão só compara esses dois frames, volta a criar outro. O PDR usado na alínea 1.5 consegue generalizar os bloqueios, propagar os lemas para a frente e reconhecer um ponto fixo entre níveis anteriores.
     """)
 
 
